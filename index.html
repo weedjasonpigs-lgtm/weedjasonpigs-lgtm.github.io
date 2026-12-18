@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f2f4a">
+  <meta name="description" content="FLAPSCAPE 3D — a juicy 3D take on Flappy Bird with golden feathers, shields, auto-saving runs, gaps of every size, a living day-to-night sky, and a secret code for OP admin hacks.">
+  <title>FLAPSCAPE 3D — Flappy Bird, but make it fly</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e3a54'/%3E%3Cpath d='M49 12c-17 .6-27.5 8-31.4 17.8-2.6 6.6-1.2 11 1.5 13.5 2.7 2.6 7.2 3.6 14.4.4C43.5 38.1 48.6 26.5 49 12Z' fill='%23ffbf4a'/%3E%3Cpath d='M14 52 36 29' stroke='%23113a50' stroke-width='4' stroke-linecap='round' opacity='.55'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-state="menu">
+  <!-- Icon sprite -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="i-feather" viewBox="0 0 24 24">
+        <path d="M19.8 4.2c-6.8.2-11.8 3.1-14.3 7.2-1.7 3-1.1 5.4.1 6.6 1.3 1.3 3.7 1.8 6.7.2 4-2.2 7-7 7.5-14Z" fill="currentColor"/>
+        <path d="M4.1 20.3 15.8 8.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity=".45"/>
+      </symbol>
+      <symbol id="i-pillar" viewBox="0 0 24 24">
+        <path d="M7.2 2.6h9.6v6.2h-2v2.5h2v2H7.2v-2h2V8.8h-2V2.6Z" fill="currentColor"/>
+        <path d="M6.6 16.4h10.8v5H6.6v-5Z" fill="currentColor"/>
+        <path d="M4.8 16.2h14.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 2.3 20 5.7v5.5c0 4.8-3.2 8.4-8 10.4-4.8-2-8-5.6-8-10.4V5.7L12 2.3Z" fill="currentColor"/>
+        <path d="m8.5 11.9 2.4 2.4 4.6-4.9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+      </symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24">
+        <path d="M3.5 9h3.3l4.7-4v14l-4.7-4H3.5V9Z" fill="currentColor"/>
+        <path d="M14.8 8.4a5 5 0 0 1 0 7.2M17.4 5.9a8.6 8.6 0 0 1 0 12.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-muted" viewBox="0 0 24 24">
+        <path d="M3.5 9h3.3l4.7-4v14l-4.7-4H3.5V9Z" fill="currentColor"/>
+        <path d="m15.2 9.2 5.1 5.6M20.3 9.2l-5.1 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24">
+        <rect x="6.2" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/>
+        <rect x="13.8" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path d="M8 5.2c0-.9 1-1.4 1.7-.9l9.2 6.3c.6.4.6 1.4 0 1.8l-9.2 6.3c-.7.5-1.7 0-1.7-.9V5.2Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M4.5 12h14M13 6.5l5.5 5.5L13 17.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path d="m12 2.6 2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.4l6.4-.9L12 2.6Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-key" viewBox="0 0 24 24">
+        <circle cx="7.4" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <path d="M11.6 12h9.2M17.7 12v3.2M20.7 12v2.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24">
+        <path d="M5.2 9.6a7.6 7.6 0 1 1 .7 6.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+        <path d="M4.6 4.5v5.7h5.7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div id="app">
+    <canvas id="game-canvas" aria-label="Flapscape 3D game world"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="flash" id="flash" aria-hidden="true"></div>
+
+    <!-- Persistent top bar -->
+    <header class="topbar">
+      <div class="brand" aria-label="Flapscape 3D">
+        <span class="brand-mark"><svg aria-hidden="true"><use href="#i-feather"/></svg></span>
+        <span class="brand-word">FLAPSCAPE</span>
+        <span class="brand-tag">3D</span>
+      </div>
+      <div class="top-actions">
+        <button class="reset-top-btn" id="btn-reset-open" type="button" aria-label="Reset progress" title="Reset progress" data-ui>
+          <svg aria-hidden="true"><use href="#i-reset"/></svg><span>RESET</span>
+        </button>
+        <button class="icon-btn" id="btn-sound" type="button" aria-label="Mute sound" aria-pressed="false" data-ui>
+          <svg class="icon-on" aria-hidden="true"><use href="#i-sound"/></svg>
+          <svg class="icon-off" aria-hidden="true"><use href="#i-muted"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-pause" type="button" aria-label="Pause game" data-ui>
+          <svg aria-hidden="true"><use href="#i-pause"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- In-run score -->
+    <div class="scoreboard" id="scoreboard" aria-hidden="true">
+      <div class="score-kicker">SCORE</div>
+      <div class="score-value" id="score-value">0</div>
+      <div class="score-meta">
+        <span class="best-chip">BEST <b id="hud-best">0</b></span>
+        <span class="meta-dot" aria-hidden="true"></span>
+        <span class="meter" id="feather-meter" role="img" aria-label="Feathers 0 of 3">
+          <svg class="meter-icon" aria-hidden="true"><use href="#i-feather"/></svg>
+          <span class="pips" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="shield-badge" aria-hidden="true"><svg><use href="#i-shield"/></svg>SHIELD</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Announcements -->
+    <div class="toast-layer" aria-live="polite">
+      <div class="biome-banner" id="biome-banner">
+        <span class="banner-kicker" id="banner-kicker">NOW ENTERING</span>
+        <span class="banner-title" id="banner-title">GOLDEN HOUR</span>
+        <span class="banner-sub" id="banner-sub">The horizon catches fire.</span>
+      </div>
+      <div class="callout" id="callout"></div>
+    </div>
+    <div class="float-layer" id="float-layer" aria-hidden="true"></div>
+
+    <!-- Start screen -->
+    <section class="screen screen-start is-active" id="screen-start" aria-label="Start screen">
+      <div class="start-top">
+        <div class="eyebrow"><span class="eyebrow-dot"></span>A 3D FLAPPY BIRD ADVENTURE</div>
+        <h1 class="logo" aria-label="Flapscape 3D">
+          <span class="logo-word">FLAP<span class="logo-gradient">SCAPE</span></span>
+          <span class="logo-badge" aria-hidden="true">3D</span>
+        </h1>
+        <p class="tagline">A little bird. A big sky. One more run.</p>
+      </div>
+
+      <div class="start-bottom">
+        <button class="btn btn-primary btn-xl" id="btn-start" type="button" data-ui>
+          <span>LET'S FLY</span>
+          <span class="btn-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
+        </button>
+        <div class="start-hint">press <kbd>Space</kbd><span class="hint-dot">·</span>click<span class="hint-dot">·</span>tap</div>
+        <div class="start-code-row">
+          <button class="code-chip" id="btn-code-menu" type="button" data-ui>
+            <svg aria-hidden="true"><use href="#i-key"/></svg><span class="code-chip-label">ENTER CODE</span>
+          </button>
+          <span class="autosave-note"><i></i>AUTO-SAVE ON</span>
+        </div>
+        <div class="features" aria-label="How to play">
+          <div class="feature">
+            <span class="feature-ico ico-pillar"><svg aria-hidden="true"><use href="#i-pillar"/></svg></span>
+            <span class="feature-text"><b>Dodge</b> pillars</span>
+          </div>
+          <div class="feature">
+            <span class="feature-ico ico-feather"><svg aria-hidden="true"><use href="#i-feather"/></svg></span>
+            <span class="feature-text"><b>Collect</b> sun feathers</span>
+          </div>
+          <div class="feature">
+            <span class="feature-ico ico-shield"><svg aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <span class="feature-text"><b>3 feathers</b> = shield</span>
+          </div>
+          <div class="feature feature-best">
+            <span class="feature-ico ico-best"><svg aria-hidden="true"><use href="#i-star"/></svg></span>
+            <span class="feature-text"><b>Best run</b> <span id="start-best">0</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause screen -->
+    <section class="screen screen-modal" id="screen-pause" aria-label="Paused" aria-hidden="true">
+      <div class="card card-pause" data-ui>
+        <div class="card-kicker" id="pause-kicker">FLIGHT PAUSED</div>
+        <h2 class="card-title" id="pause-title">TAKE A BREATHER</h2>
+        <p class="card-sub" id="pause-sub">Your wings will wait. The sky isn't going anywhere.</p>
+        <div class="cta-row">
+          <button class="btn btn-primary" id="btn-resume" type="button" data-ui>
+            <svg class="btn-inline-icon" aria-hidden="true"><use href="#i-play"/></svg>
+            <span>RESUME</span>
+          </button>
+          <button class="btn btn-ghost" id="btn-quit" type="button" data-ui>QUIT TO MENU</button>
+        </div>
+        <div class="pause-code-row">
+          <button class="code-chip" id="btn-code-pause" type="button" data-ui>
+            <svg aria-hidden="true"><use href="#i-key"/></svg><span class="code-chip-label">ENTER CODE</span>
+          </button>
+          <span class="autosave-note"><i></i>AUTO-SAVED</span>
+        </div>
+        <p class="hint"><kbd>P</kbd> or <kbd>Esc</kbd> to resume</p>
+      </div>
+    </section>
+
+    <!-- Game over screen -->
+    <section class="screen screen-modal" id="screen-over" aria-label="Run complete" aria-hidden="true">
+      <div class="card card-over" data-ui>
+        <div class="card-kicker" id="over-kicker">RUN COMPLETE</div>
+        <h2 class="card-title over-title" id="over-title">WIPEOUT!</h2>
+        <p class="card-sub" id="over-sub">Those jade pillars are tougher than they look.</p>
+
+        <div class="result">
+          <div class="medal-box">
+            <div class="medal" id="medal" data-rank="hatchling">
+              <svg aria-hidden="true"><use href="#i-feather"/></svg>
+            </div>
+            <div class="medal-label">RANK</div>
+            <div class="medal-name" id="medal-name">HATCHLING</div>
+          </div>
+          <div class="result-score">
+            <div class="result-label">FINAL SCORE</div>
+            <div class="final-value" id="final-score">0</div>
+            <div class="new-best" id="new-best"><svg aria-hidden="true"><use href="#i-star"/></svg>NEW BEST!</div>
+          </div>
+        </div>
+
+        <div class="result-stats">
+          <div><span>PILLARS</span><b id="final-pipes">0</b></div>
+          <div><span>FEATHERS</span><b id="final-feathers">0</b></div>
+          <div><span>BEST</span><b id="final-best">0</b></div>
+        </div>
+
+        <div class="cta-row">
+          <button class="btn btn-primary btn-wide" id="btn-retry" type="button" data-ui>
+            <span>FLY AGAIN</span>
+            <svg class="btn-inline-icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </button>
+          <button class="btn btn-ghost" id="btn-home" type="button" data-ui>HOME</button>
+        </div>
+        <p class="hint"><kbd>Space</kbd> to fly again</p>
+      </div>
+    </section>
+
+    <!-- Saved-run prompt -->
+    <section class="screen screen-modal screen-overlay" id="screen-resume" role="dialog" aria-modal="true" aria-label="Saved run found" aria-hidden="true">
+      <div class="card card-resume" data-ui>
+        <div class="card-kicker">SAVED RUN FOUND</div>
+        <h2 class="card-title">WELCOME BACK</h2>
+        <p class="card-sub" id="resume-sub">You left the sky mid-flight.</p>
+        <div class="save-summary">
+          <div><span>SCORE</span><b id="resume-score">0</b></div>
+          <div><span>PILLARS</span><b id="resume-pipes">0</b></div>
+          <div><span>FEATHERS</span><b id="resume-feathers">0</b></div>
+        </div>
+        <div class="cta-row">
+          <button class="btn btn-primary" id="btn-continue-run" type="button" data-ui>
+            <svg class="btn-inline-icon" aria-hidden="true"><use href="#i-play"/></svg><span>CONTINUE RUN</span>
+          </button>
+          <button class="btn btn-ghost" id="btn-new-run" type="button" data-ui>NEW RUN</button>
+        </div>
+        <p class="hint"><kbd>Esc</kbd> to decide later</p>
+      </div>
+    </section>
+
+    <!-- Secret code entry -->
+    <section class="screen screen-modal screen-overlay" id="screen-code" role="dialog" aria-modal="true" aria-label="Enter a code" aria-hidden="true">
+      <form class="card card-code" id="code-form" data-ui novalidate autocomplete="off">
+        <button class="card-close" id="btn-code-close" type="button" aria-label="Close code entry" data-ui>
+          <svg aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+        <div class="card-kicker">SECRET CODES</div>
+        <h2 class="card-title">ENTER A CODE</h2>
+        <p class="card-sub">Somewhere above the clouds, a key is waiting.</p>
+        <label class="code-label" for="code-input">ACCESS CODE</label>
+        <div class="code-row">
+          <input class="code-input" id="code-input" name="code" type="text" maxlength="28" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TYPE IT HERE" enterkeyhint="go">
+          <button class="btn btn-primary" id="btn-code-submit" type="submit" data-ui>UNLOCK</button>
+        </div>
+        <p class="code-msg" id="code-message" role="status"></p>
+        <div class="cta-row">
+          <button class="btn btn-ghost" id="btn-code-cancel" type="button" data-ui>NOT NOW</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- OP Admin hacks -->
+    <section class="screen screen-modal screen-overlay" id="screen-admin" role="dialog" aria-modal="true" aria-label="OP Admin hacks" aria-hidden="true">
+      <div class="card card-admin" data-ui>
+        <button class="card-close" id="btn-admin-close" type="button" aria-label="Close admin hacks" data-ui>
+          <svg aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+        <div class="admin-head">
+          <span class="admin-key"><svg aria-hidden="true"><use href="#i-key"/></svg></span>
+          <div>
+            <div class="card-kicker">OP ADMIN ACCESS</div>
+            <h2 class="card-title">SKY HACKS</h2>
+          </div>
+        </div>
+        <p class="card-sub">You found the key. The sky is now a suggestion.</p>
+        <div class="hack-list">
+          <label class="hack-row">
+            <span class="hack-copy"><span class="hack-name">GOD MODE</span><span class="hack-desc">Pillars and the sea can't stop you.</span></span>
+            <input class="hack-input" type="checkbox" id="hack-god" data-ui>
+            <span class="hack-switch" aria-hidden="true"></span>
+          </label>
+          <label class="hack-row">
+            <span class="hack-copy"><span class="hack-name">AUTO-PILOT</span><span class="hack-desc">The bird flies itself. You take the credit.</span></span>
+            <input class="hack-input" type="checkbox" id="hack-auto" data-ui>
+            <span class="hack-switch" aria-hidden="true"></span>
+          </label>
+          <label class="hack-row">
+            <span class="hack-copy"><span class="hack-name">SCORE x5</span><span class="hack-desc">Every point counts five times.</span></span>
+            <input class="hack-input" type="checkbox" id="hack-score" data-ui>
+            <span class="hack-switch" aria-hidden="true"></span>
+          </label>
+          <label class="hack-row">
+            <span class="hack-copy"><span class="hack-name">SLOW TIME</span><span class="hack-desc">The world moves at 55% speed.</span></span>
+            <input class="hack-input" type="checkbox" id="hack-slow" data-ui>
+            <span class="hack-switch" aria-hidden="true"></span>
+          </label>
+        </div>
+        <p class="admin-note"><i></i>Changes save automatically.</p>
+        <div class="cta-row">
+          <button class="btn btn-primary" id="btn-admin-done" type="button" data-ui>DONE</button>
+        </div>
+        <p class="hint"><kbd>C</kbd> or <kbd>Esc</kbd> to close</p>
+      </div>
+    </section>
+
+    <!-- Reset progress confirmation -->
+    <section class="screen screen-modal screen-overlay" id="screen-reset" role="dialog" aria-modal="true" aria-label="Reset progress" aria-hidden="true">
+      <div class="card card-reset" data-ui>
+        <button class="card-close" id="btn-reset-close" type="button" aria-label="Close reset dialog" data-ui>
+          <svg aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+        <div class="reset-mark"><svg aria-hidden="true"><use href="#i-reset"/></svg></div>
+        <div class="card-kicker">START FRESH</div>
+        <h2 class="card-title">RESET PROGRESS?</h2>
+        <p class="card-sub">This clears your best score, your saved run, and every unlocked OP Hack. It can't be undone.</p>
+        <div class="save-summary reset-summary">
+          <div><span>BEST SCORE</span><b id="reset-best">0</b></div>
+          <div><span>SAVED RUN</span><b id="reset-save">NONE</b></div>
+          <div><span>OP HACKS</span><b id="reset-admin">LOCKED</b></div>
+        </div>
+        <div class="cta-row">
+          <button class="btn btn-danger" id="btn-reset-confirm" type="button" data-ui>RESET EVERYTHING</button>
+          <button class="btn btn-ghost" id="btn-reset-cancel" type="button" data-ui>KEEP MY STUFF</button>
+        </div>
+        <p class="hint">Mute preference is kept.</p>
+      </div>
+    </section>
+
+    <!-- Loading -->
+    <div class="loading" id="loading" role="status" aria-live="polite">
+      <div class="loading-mark"><svg aria-hidden="true"><use href="#i-feather"/></svg></div>
+      <div class="loading-text">Warming up the sky</div>
+    </div>
+
+    <!-- Fatal fallback -->
+    <div class="fatal" id="fatal" hidden>
+      <div class="fatal-card">
+        <div class="loading-mark"><svg aria-hidden="true"><use href="#i-feather"/></svg></div>
+        <h2>The sky needs WebGL</h2>
+        <p id="fatal-msg">FLAPSCAPE 3D couldn't start its 3D renderer. Try a recent version of Chrome, Safari, Firefox, or Edge with hardware acceleration turned on.</p>
+        <button class="btn btn-primary" type="button" onclick="location.reload()">TRY AGAIN</button>
+      </div>
+    </div>
+
+    <noscript>
+      <div class="fatal">
+        <div class="fatal-card">
+          <h2>JavaScript is required</h2>
+          <p>FLAPSCAPE 3D is a playable 3D game and needs JavaScript switched on.</p>
+        </div>
+      </div>
+    </noscript>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
